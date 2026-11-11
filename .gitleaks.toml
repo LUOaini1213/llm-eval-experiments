@@ -11,4 +11,5 @@ paths = [
   '''^data/sk/handbook\.json$''',
   '''^results/sk/responses\.jsonl$''',
   '''^tests/test_starterkit\.py$''',
+  '''^tests/test_sk_analysis\.py$''',
 ]

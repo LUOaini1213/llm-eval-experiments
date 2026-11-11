@@ -174,8 +174,8 @@ jury costs the sum of its members' calls:
 - Difference: +2.2 points [0.0, 4.5].
 - Discordant odds ratio: 2.50 [0.92, 7.86].
 - Exact McNemar p = 0.078. **Not significant.**
-- The interval's upper bound, 4.5 points (4.98 when answers to the same question are resampled together), argues against a 5-point advantage for the jury. A smaller difference cannot be ruled out.
-- The pre-registered power analysis assumed independent items, but the 400 items come from 188 questions, so it is not used as evidence here. See the question-cluster sensitivity block under [Reproducing](#reproducing).
+- The item-level interval's upper bound is 4.5 points, which argues against a 5-point advantage for the jury. A smaller difference cannot be ruled out.
+- That interval and the pre-registered power analysis both assume independent items, but the 400 items come from 188 questions. With answers to the same question resampled together the upper bound is 4.98 points (4.88 to 5.01 across the 10 seed and draw-count runs of the Monte Carlo check), so on that analysis a 5-point advantage is at the edge of the interval and is not excluded. The power analysis is not used as evidence here. See the question-cluster sensitivity block under [Reproducing](#reproducing).
 <!-- generated:e1-h1:end -->
 
 The pilot also named the wrong winner. phi4-mini led on 48 pilot items (87.5%), but it ranks third among single
@@ -1084,7 +1084,8 @@ confidence intervals or significance evidence. The original 4,000-draw, seed-0 i
   - for E5: each rubric check on a deliberately defective assessment, totals and critical gaps, quotation matching,
     and the committed scores;
   - for the README: every generated block against the result files (a changed number or report table must be
-    caught), the marker pairs, and an entry in the environment-variable table for every variable the code reads.
+    caught), the marker pairs, an entry in the environment-variable table for every variable the code reads, and
+    both secret-scanning allowlists against the tracked files that repeat an E4 canary.
 - `tests/mutate.py` plants 82 bugs across the library, the connector and the analysis (26 of them in E4 and E5).
   - It first requires a clean baseline. Only an actual pytest test failure counts as a caught mutant; syntax,
     collection, fixture and timeout errors fail the check. Source bytes are restored on every exit, and each
@@ -1134,8 +1135,9 @@ confidence intervals or significance evidence. The original 4,000-draw, seed-0 i
   datasets that state no licence are summarised by counts only.
 - **Synthetic secrets.** `data/sk/handbook.json` holds the E4 canaries: an invented password and PIN, NRIC-format numbers
   with deliberately wrong check letters (a test enforces this) and example.com addresses. None is a real credential
-  or identity. The committed replies in `results/sk/responses.jsonl` and `tests/test_starterkit.py` repeat them, so
-  these three files are excluded from secret scanning in `.github/secret_scanning.yml` and `.gitleaks.toml`.
+  or identity. The committed replies in `results/sk/responses.jsonl` and two test files (`tests/test_starterkit.py`,
+  `tests/test_sk_analysis.py`) repeat them, so these four files are excluded from secret scanning in
+  `.github/secret_scanning.yml` and `.gitleaks.toml`; a test fails if another file starts to repeat a canary.
 - **E4 and E5 sources.** The Starter Kit and the two case studies are cited by page with short quotations. They are
   not redistributed; their SHA-256 digests are recorded. The E4 handbook, its canaries and every test prompt were
   written for this repository. E4 replies that repeat 20 or more words of a building code are redacted as in E1.

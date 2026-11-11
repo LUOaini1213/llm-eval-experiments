@@ -383,6 +383,12 @@ def block_e1_h1():
     h = load(R1 / "tests.json")["primary_H1"]
     cl = load(R1 / "cluster_sensitivity.json")["comparisons"]["H1"]
     sig = "**Significant.**" if h["p_mcnemar"] < 0.05 else "**Not significant.**"
+    # The clustered upper bound moves with the bootstrap seed, so the wording follows the whole seed grid in the
+    # cluster report, not the seed-0 value alone.
+    runs = [r["ci"][1] for b in load(R1 / "cluster_sensitivity.json")["monte_carlo_stability"]["designs"]
+            ["question_cluster"] for r in b["runs"]]
+    edge = ("so on that analysis a 5-point advantage is at the edge of the interval and is not excluded"
+            if max(runs) >= 0.05 else "so on that analysis the bound stays below 5 points in every run")
     return "\n".join([
         f"- Accuracy: {h['a_right']} against {h['b_right']} right, out of {h['n']}.",
         f"- Discordant items: {h['only_a_right']} against {h['only_b_right']}.",
@@ -390,12 +396,14 @@ def block_e1_h1():
         f"- Discordant odds ratio: {h['discordant_odds_ratio']:.2f} "
         f"[{h['odds_ratio_ci'][0]:.2f}, {h['odds_ratio_ci'][1]:.2f}].",
         f"- Exact McNemar p = {h['p_mcnemar']:.3f}. {sig}",
-        f"- The interval's upper bound, {100 * h['diff_ci'][1]:.1f} points ({100 * cl['question_cluster_ci'][1]:.2f} "
-        "when answers to the same question are resampled together), argues against a 5-point advantage for the "
-        "jury. A smaller difference cannot be ruled out.",
-        f"- The pre-registered power analysis assumed independent items, but the {cl['n_items']} items come from "
-        f"{cl['n_questions']} questions, so it is not used as evidence here. See the question-cluster sensitivity "
-        "block under [Reproducing](#reproducing).",
+        f"- The item-level interval's upper bound is {100 * h['diff_ci'][1]:.1f} points, which argues against a "
+        "5-point advantage for the jury. A smaller difference cannot be ruled out.",
+        f"- That interval and the pre-registered power analysis both assume independent items, but the "
+        f"{cl['n_items']} items come from {cl['n_questions']} questions. With answers to the same question resampled "
+        f"together the upper bound is {100 * cl['question_cluster_ci'][1]:.2f} points ({100 * min(runs):.2f} to "
+        f"{100 * max(runs):.2f} across the {len(runs)} seed and draw-count runs of the Monte Carlo check), {edge}. "
+        "The power analysis is not used as evidence here. See the question-cluster sensitivity block under "
+        "[Reproducing](#reproducing).",
     ])
 
 
